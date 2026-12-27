@@ -611,7 +611,7 @@ function replyAsBot(id) {
   render();
 }
 
-function autoReplyToPost(postId) {
+function autoReplyToPost(post,id) {
   const post = state.posts.find(p => p.id === postId);
   if (!post || post.autoReplied) return;
 
