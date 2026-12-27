@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Status</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#101116;color:#f4f4f7;font-family:Arial,sans-serif}
+header{padding:18px 22px;border-bottom:1px solid #292a33;font-size:25px;font-weight:bold;color:#a98aff}
+main{max-width:650px;margin:auto;padding:18px}
+button{background:#9270ed;color:white;border:0;padding:10px 16px;border-radius:20px;cursor:pointer}
+input,textarea,select{width:100%;padding:13px;margin:7px 0;background:#20212a;color:white;border:1px solid #383945;border-radius:10px}
+.post,.panel{background:#191a22;border:1px solid #30313b;border-radius:15px;padding:16px;margin:15px 0}
+.muted{color:#9293a0;font-size:13px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:15px 0}
+.tabs button{background:#252631}
+.tabs button.active{background:#9270ed}
+</style>
+</head>
+<body>
+<header>✦ STATUS</header>
+<main>
+<h2 id="worldTitle">Your World</h2>
+<div class="tabs">
+<button onclick="world('High School')">High School</button>
+<button onclick="world('My Hero Academia')">MHA</button>
+<button onclick="world('Chainsaw Man')">Chainsaw Man</button>
+<button onclick="world('Fantasy')">Fantasy</button>
+</div>
+
+<div class="panel">
+<h3>Create a post</h3>
+<input id="username" placeholder="Your character name">
+<textarea id="message" placeholder="What's happening in your world?"></textarea>
+<button onclick="post()">Post</button>
+</div>
+
+<div id="feed"></div>
+</main>
+
+<script>
+let currentWorld="High School";
+let posts=[];
+
+function world(name){
+currentWorld=name;
+document.getElementById("worldTitle").textContent=name;
+render();
+}
+
+function post(){
+let name=document.getElementById("username").value.trim()||"Anonymous";
+let message=document.getElementById("message").value.trim();
+if(!message)return;
+posts.unshift({
+name,message,world:currentWorld,
+likes:0,time:new Date().toLocaleTimeString()
+});
+document.getElementById("message").value="";
+render();
+}
+
+function like(i){
+posts[i].likes++;
+render();
+}
+
+function render(){
+let feed=document.getElementById("feed");
+feed.innerHTML="";
+posts.forEach((p,i)=>{
+if(p.world!==currentWorld)return;
+let card=document.createElement("div");
+card.className="post";
+let title=document.createElement("strong");
+title.textContent="@"+p.name;
+let meta=document.createElement("div");
+meta.className="muted";
+meta.textContent=p.world+" · "+p.time;
+let message=document.createElement("p");
+message.textContent=p.message;
+let button=document.createElement("button");
+button.textContent="♡ "+p.likes;
+button.onclick=()=>like(i);
+card.append(title,meta,message,button);
+feed.appendChild(card);
+});
+}
+render();
+</script>
+</body>
+</html>
