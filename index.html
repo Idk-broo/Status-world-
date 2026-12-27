@@ -504,41 +504,80 @@ alert('You already follow '+handle);
 }
 }
 
-function replyAsBot(id){
-let p=state.posts.find(p=>p.id===id);
 
-let candidates=state.chars.filter(c=>
-c.world===p.world&&c.handle!==p.handle
-);
+function replyAsBot(id) {
+  let p = state.posts.find(p => p.id === id);
+  if (!p) return;
 
-if(!candidates.length){
-alert('Create a character in this universe first!');
-return;
+  let candidates = state.chars.filter(c =>
+    c.world === p.world && c.handle !== p.by
+  );
+
+  if (!candidates.length) {
+    alert("Create a character in this world first!");
+    return;
+  }
+
+  let c = candidates[Math.floor(Math.random() * candidates.length)];
+
+  // Load this character's saved memories
+  let memoryKey = "status_memory_" + c.handle;
+  let memories = JSON.parse(
+    localStorage.getItem(memoryKey) || "[]"
+  );
+
+  let previous = memories.length
+    ? memories[memories.length - 1].text
+    : "";
+
+  let replies = [
+    `Wait, ${p.text}?? I wasn't expecting that.`,
+    `Okay, I actually have thoughts about this.`,
+    `You're seriously bringing this up now?`,
+    `Interesting... tell me more.`,
+    `I was just thinking about something similar.`,
+    `Not gonna lie, I remember you mentioning this before.`,
+    `You always have something interesting to say.`,
+    `Hold on, I need to think about that.`
+  ];
+
+  let response = replies[
+    Math.floor(Math.random() * replies.length)
+  ];
+
+  if (previous) {
+    response = `I remember our last conversation about "${previous.slice(0, 50)}". Anyway... ${response}`;
+  }
+
+  // Save the conversation to character memory
+  memories.push({
+    text: p.text,
+    reply: response,
+    time: Date.now()
+  });
+
+  // Keep the most recent 30 memories
+  memories = memories.slice(-30);
+
+  localStorage.setItem(
+    memoryKey,
+    JSON.stringify(memories)
+  );
+
+  p.comments.push({
+    by: c.name,
+    text: response
+  });
+
+  state.notifications.unshift({
+    text: `${c.name} replied to your post.`,
+    time: Date.now()
+  });
+
+  save();
+  render();
 }
 
-let c=candidates[Math.floor(Math.random()*candidates.length)];
-
-let replies=[
-'That is actually interesting. Tell me more.',
-'I was just thinking about that!',
-'Wait, seriously? 👀',
-'I have a feeling this story is just getting started.',
-'Not sure what to think yet, but I am listening.'
-];
-
-p.comments.push({
-by:c.name,
-text:replies[Math.floor(Math.random()*replies.length)]
-});
-
-state.notifications.unshift({
-text:`${c.name} replied to ${p.author}'s post.`,
-time:Date.now()
-});
-
-save();
-render();
-}
 
 function createCharacter(){
 let n=document.getElementById('charName').value.trim();
@@ -587,7 +626,7 @@ ${c.bot?'<span class="pill">Demo character</span>':'<span class="pill">Your char
 `).join('');
 }
 
-function viewCharacter(id){
+fuction; viewCharacter(id);{
 let c=state.chars.find(c=>c.id===id);
 
 openModal(c.name,`
