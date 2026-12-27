@@ -2,91 +2,767 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Status</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#11111a">
+<title>Status — Your worlds, your story</title>
 <style>
+:root {
+--bg:#101018;
+--panel:#191925;
+--panel2:#222232;
+--line:#343448;
+--text:#f5f3ff;
+--muted:#aaa8bf;
+--accent:#a78bfa;
+--accent2:#7c5ce7;
+--pink:#f0a6ca;
+}
 *{box-sizing:border-box}
-body{margin:0;background:#101116;color:#f4f4f7;font-family:Arial,sans-serif}
-header{padding:18px 22px;border-bottom:1px solid #292a33;font-size:25px;font-weight:bold;color:#a98aff}
-main{max-width:650px;margin:auto;padding:18px}
-button{background:#9270ed;color:white;border:0;padding:10px 16px;border-radius:20px;cursor:pointer}
-input,textarea,select{width:100%;padding:13px;margin:7px 0;background:#20212a;color:white;border:1px solid #383945;border-radius:10px}
-.post,.panel{background:#191a22;border:1px solid #30313b;border-radius:15px;padding:16px;margin:15px 0}
-.muted{color:#9293a0;font-size:13px}
-.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:15px 0}
-.tabs button{background:#252631}
-.tabs button.active{background:#9270ed}
+body{
+margin:0;background:var(--bg);color:var(--text);
+font:15px/1.45 system-ui,-apple-system,Segoe UI,sans-serif
+}
+button,input,textarea,select{font:inherit}
+button{
+cursor:pointer;border:0;border-radius:12px;
+padding:10px 14px;background:var(--accent2);
+color:white;font-weight:650
+}
+button.secondary{
+background:var(--panel2);border:1px solid var(--line);
+color:var(--text)
+}
+button.ghost{background:transparent;color:var(--muted)}
+header{
+height:62px;border-bottom:1px solid var(--line);
+display:flex;align-items:center;justify-content:space-between;
+padding:0 20px;position:sticky;top:0;
+background:#11111aee;z-index:5
+}
+.logo{font-size:23px;font-weight:900;color:var(--accent)}
+.logo span{color:var(--pink)}
+.wrap{
+max-width:1120px;margin:auto;padding:22px 16px;
+display:grid;grid-template-columns:210px minmax(0,620px) 240px;
+gap:20px
+}
+nav,.side{position:sticky;top:82px;height:max-content}
+.navbtn{
+display:block;width:100%;text-align:left;margin:4px 0;
+background:transparent;color:var(--muted);padding:12px
+}
+.navbtn.active,.navbtn:hover{background:var(--panel2);color:white}
+.card{
+background:var(--panel);border:1px solid var(--line);
+border-radius:17px;padding:16px;margin-bottom:14px
+}
+.muted{color:var(--muted);font-size:13px}
+input,textarea,select{
+width:100%;background:#11111a;color:var(--text);
+border:1px solid var(--line);border-radius:11px;
+padding:11px;margin:5px 0
+}
+textarea{min-height:88px;resize:vertical}
+.row{display:flex;gap:10px;align-items:center}
+.spread{justify-content:space-between}
+.avatar{
+width:42px;height:42px;border-radius:50%;
+background:linear-gradient(135deg,var(--accent),var(--pink));
+display:grid;place-items:center;font-weight:900;
+color:#171321;flex:none;overflow:hidden
+}
+.avatar img{width:100%;height:100%;object-fit:cover}
+.posthead{display:flex;gap:10px;align-items:center}
+.postbody{white-space:pre-wrap;overflow-wrap:anywhere;margin:13px 0}
+.actions{
+display:flex;gap:5px;flex-wrap:wrap;
+border-top:1px solid var(--line);padding-top:10px
+}
+.actions button{background:transparent;color:var(--muted);padding:7px 9px}
+.comment{
+border-left:2px solid var(--line);
+padding:7px 0 7px 12px;margin:8px 0 8px 8px
+}
+.hidden{display:none!important}
+.section-title{font-size:20px;margin:2px 0 14px}
+.worlds{display:flex;gap:7px;overflow:auto;padding-bottom:8px}
+.worlds button{white-space:nowrap}
+.worlds button.selected{background:var(--accent);color:#171321}
+.profile-banner{
+height:105px;border-radius:13px;
+background:linear-gradient(120deg,#6d55b8,#d58fb9);
+margin-bottom:-25px
+}
+.profile-top{position:relative;padding-left:8px}
+.profile-top .avatar{width:66px;height:66px;border:4px solid var(--panel)}
+.profile-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.mini{background:var(--panel2);border-radius:12px;padding:12px}
+.notice{padding:10px;border-bottom:1px solid var(--line)}
+.empty{text-align:center;padding:30px 12px;color:var(--muted)}
+.pill{
+display:inline-block;border:1px solid var(--line);
+border-radius:30px;padding:5px 10px;color:var(--muted);
+font-size:12px;margin:3px
+}
+.footer{color:var(--muted);font-size:12px;text-align:center;padding:18px}
+@media(max-width:850px){
+.wrap{grid-template-columns:minmax(0,1fr);max-width:650px}
+.side{position:static;display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.side .card{margin:0}
+nav{position:static;display:flex;overflow:auto;gap:5px}
+nav .navbtn{width:auto;white-space:nowrap;margin:0}
+}
+@media(max-width:480px){
+.side{grid-template-columns:1fr}
+.wrap{padding:12px}
+.card{padding:13px}
+}
 </style>
 </head>
 <body>
-<header>✦ STATUS</header>
-<main>
-<h2 id="worldTitle">Your World</h2>
-<div class="tabs">
-<button onclick="world('High School')">High School</button>
-<button onclick="world('My Hero Academia')">MHA</button>
-<button onclick="world('Chainsaw Man')">Chainsaw Man</button>
-<button onclick="world('Fantasy')">Fantasy</button>
-</div>
 
-<div class="panel">
-<h3>Create a post</h3>
-<input id="username" placeholder="Your character name">
-<textarea id="message" placeholder="What's happening in your world?"></textarea>
-<button onclick="post()">Post</button>
+<header>
+<div class="logo">✦ STATUS<span>.</span></div>
+<div class="muted">Your worlds. Your story.</div>
+</header>
+
+<div class="wrap">
+
+<nav>
+<button class="navbtn active" data-view="home">⌂ Home</button>
+<button class="navbtn" data-view="explore">⌕ Explore</button>
+<button class="navbtn" data-view="characters">♙ Characters</button>
+<button class="navbtn" data-view="messages">✉ Notifications</button>
+<button class="navbtn" data-view="profile">☻ My profile</button>
+<button class="navbtn" data-view="settings">⚙ Settings</button>
+<div class="footer">A little universe made by you.</div>
+</nav>
+
+<main>
+
+<section id="homeView">
+<h2 class="section-title">Your timeline</h2>
+<div class="worlds" id="worldTabs"></div>
+
+<div class="card">
+<div class="row">
+<div class="avatar" id="composeAvatar">Y</div>
+<strong>What's happening?</strong>
+</div>
+<textarea id="postText" placeholder="Write a post in this universe..."></textarea>
+<div class="row spread">
+<select id="postAs" style="max-width:48%"></select>
+<button onclick="createPost()">Post ✦</button>
+</div>
 </div>
 
 <div id="feed"></div>
+</section>
+
+<section id="exploreView" class="hidden">
+<h2 class="section-title">Explore</h2>
+<div class="card">
+<input id="searchBox" placeholder="Search posts or characters..." oninput="renderExplore()">
+</div>
+<div id="exploreResults"></div>
+<h3>Trending in your worlds</h3>
+<div id="trending"></div>
+</section>
+
+<section id="charactersView" class="hidden">
+<h2 class="section-title">Characters</h2>
+<div class="card">
+<h3>Create a character</h3>
+<input id="charName" placeholder="Character name">
+<input id="charHandle" placeholder="Handle (e.g. @hero)">
+<textarea id="charBio" placeholder="Bio / personality"></textarea>
+<select id="charWorld"></select>
+<input id="charAvatar" placeholder="Avatar image URL (optional)">
+<button onclick="createCharacter()">Create character</button>
+</div>
+<div id="characterList"></div>
+</section>
+
+<section id="messagesView" class="hidden">
+<h2 class="section-title">Notifications</h2>
+<div id="notifications"></div>
+</section>
+
+<section id="profileView" class="hidden">
+<h2 class="section-title">My profile</h2>
+<div class="card">
+<div class="profile-banner"></div>
+<div class="profile-top row">
+<div class="avatar" id="profileAvatar">Y</div>
+<div>
+<strong id="profileNameLabel">You</strong>
+<div class="muted" id="profileHandleLabel">@you</div>
+</div>
+</div>
+<div style="height:12px"></div>
+<div id="profileBioLabel" class="muted">Your story starts here.</div>
+<div class="profile-grid" style="margin-top:14px">
+<div class="mini">
+<strong id="myPostCount">0</strong>
+<div class="muted">Posts</div>
+</div>
+<div class="mini">
+<strong id="myFollowingCount">0</strong>
+<div class="muted">Following</div>
+</div>
+</div>
+<div style="margin-top:12px">
+<button class="secondary" onclick="editProfile()">Edit profile</button>
+</div>
+</div>
+<div id="myPosts"></div>
+</section>
+
+<section id="settingsView" class="hidden">
+<h2 class="section-title">Settings</h2>
+<div class="card">
+<h3>Your account</h3>
+<input id="settingName" placeholder="Display name">
+<input id="settingHandle" placeholder="@handle">
+<textarea id="settingBio" placeholder="A short bio"></textarea>
+<input id="settingAvatar" placeholder="Avatar image URL (optional)">
+<button onclick="saveProfile()">Save profile</button>
+</div>
+<div class="card">
+<h3>Data</h3>
+<p class="muted">Your posts, characters, follows and settings are saved in this browser on this device.</p>
+<button class="secondary" onclick="exportData()">Export backup</button>
+<button class="secondary" onclick="resetData()">Reset demo data</button>
+</div>
+</section>
+
 </main>
 
+<aside class="side">
+<div class="card">
+<strong>Current universe</strong>
+<p class="muted" id="currentWorldLabel">High School</p>
+<p class="muted">Posts and characters are separated by universe.</p>
+</div>
+<div class="card">
+<strong>Quick characters</strong>
+<div id="quickChars"></div>
+</div>
+<div class="card">
+<strong>About Status</strong>
+<p class="muted">Create characters, switch worlds, post stories and build your own roleplay feed.</p>
+<span class="pill">Fan-made project</span>
+<span class="pill">Local save</span>
+</div>
+</aside>
+
+</div>
+
+<div id="modal" class="hidden" style="position:fixed;inset:0;background:#000b;z-index:10;place-items:center;padding:15px">
+<div class="card" style="width:min(520px,100%);max-height:85vh;overflow:auto">
+<div class="row spread">
+<strong id="modalTitle">Details</strong>
+<button class="ghost" onclick="closeModal()">✕</button>
+</div>
+<div id="modalContent"></div>
+</div>
+</div>
+
 <script>
-let currentWorld="High School";
-let posts=[];
+const WORLDS=[
+'High School',
+'My Hero Academia',
+'Chainsaw Man',
+'Fantasy',
+'Real Life'
+];
 
-function world(name){
-currentWorld=name;
-document.getElementById("worldTitle").textContent=name;
+const starterChars=[
+{
+id:1,name:'Kai',handle:'@kai',
+bio:'A dramatic student who always has something to say.',
+world:'High School',avatar:'',bot:true
+},
+{
+id:2,name:'Mira',handle:'@mira',
+bio:'Support-course inventor. Usually carrying three projects.',
+world:'My Hero Academia',avatar:'',bot:true
+},
+{
+id:3,name:'Ren',handle:'@ren',
+bio:'Quiet, observant, and a little mysterious.',
+world:'Chainsaw Man',avatar:'',bot:true
+}
+];
+
+let state=JSON.parse(localStorage.getItem('statusWorldData')||'null')||{
+profile:{
+name:'You',
+handle:'@you',
+bio:'Just exploring different worlds ✦',
+avatar:''
+},
+world:'High School',
+chars:starterChars,
+posts:[
+{
+id:1,author:'Kai',handle:'@kai',
+avatar:'',world:'High School',
+text:'first day here. this place seems interesting 👀',
+likes:3,liked:false,
+comments:[{by:'You',text:'welcome!!'}],
+time:Date.now()-3600000
+},
+{
+id:2,author:'Mira',handle:'@mira',
+avatar:'',world:'My Hero Academia',
+text:'Finished a new support item prototype. Please do not ask how many times it exploded.',
+likes:8,liked:false,comments:[],
+time:Date.now()-7200000
+}
+],
+following:[],
+notifications:[
+{text:'Welcome to Status! Make a character and start posting.',time:Date.now()}
+],
+nextId:10
+};
+
+function save(){
+localStorage.setItem('statusWorldData',JSON.stringify(state));
+}
+
+function esc(s=''){
+return String(s).replace(/[&<>"']/g,c=>({
+'&':'&amp;','<':'&lt;','>':'&gt;',
+'"':'&quot;',"'":'&#39;'
+}[c]));
+}
+
+function avatar(name,url){
+return `<div class="avatar">${
+url?`<img src="${esc(url)}" onerror="this.remove()">`
+:esc((name||'?').slice(0,1).toUpperCase())
+}</div>`;
+}
+
+function currentChars(){
+return state.chars.filter(c=>c.world===state.world);
+}
+
+function tabs(){
+document.getElementById('worldTabs').innerHTML=
+WORLDS.map(w=>`
+<button class="${w===state.world?'selected':''}"
+onclick="setWorld('${w}')">${w}</button>
+`).join('');
+
+document.getElementById('currentWorldLabel').textContent=state.world;
+}
+
+function setWorld(w){
+state.world=w;
+save();
 render();
 }
 
-function post(){
-let name=document.getElementById("username").value.trim()||"Anonymous";
-let message=document.getElementById("message").value.trim();
-if(!message)return;
-posts.unshift({
-name,message,world:currentWorld,
-likes:0,time:new Date().toLocaleTimeString()
-});
-document.getElementById("message").value="";
-render();
-}
-
-function like(i){
-posts[i].likes++;
-render();
+function authorInfo(id){
+if(id==='you')return {...state.profile,id:'you'};
+return state.chars.find(c=>c.id===Number(id))||state.profile;
 }
 
 function render(){
-let feed=document.getElementById("feed");
-feed.innerHTML="";
-posts.forEach((p,i)=>{
-if(p.world!==currentWorld)return;
-let card=document.createElement("div");
-card.className="post";
-let title=document.createElement("strong");
-title.textContent="@"+p.name;
-let meta=document.createElement("div");
-meta.className="muted";
-meta.textContent=p.world+" · "+p.time;
-let message=document.createElement("p");
-message.textContent=p.message;
-let button=document.createElement("button");
-button.textContent="♡ "+p.likes;
-button.onclick=()=>like(i);
-card.append(title,meta,message,button);
-feed.appendChild(card);
-});
+tabs();
+
+document.getElementById('postAs').innerHTML=
+`<option value="you">${esc(state.profile.name)} (you)</option>`+
+currentChars().map(c=>
+`<option value="${c.id}">${esc(c.name)}</option>`
+).join('');
+
+document.getElementById('charWorld').innerHTML=
+WORLDS.map(w=>`<option>${w}</option>`).join('');
+
+renderFeed();
+renderCharacters();
+renderNotifications();
+renderProfile();
+renderQuick();
+
+document.getElementById('noticeCount').textContent=
+state.notifications.length?`(${state.notifications.length})`:'';
 }
+
+function createPost(){
+let text=document.getElementById('postText').value.trim();
+if(!text)return;
+
+let who=authorInfo(document.getElementById('postAs').value);
+
+state.posts.unshift({
+id:state.nextId++,
+author:who.name,
+handle:who.handle,
+avatar:who.avatar||'',
+world:state.world,
+text,
+likes:0,
+liked:false,
+comments:[],
+time:Date.now()
+});
+
+document.getElementById('postText').value='';
+save();
+render();
+}
+
+function postCard(p){
+return `
+<article class="card">
+<div class="posthead">
+${avatar(p.author,p.avatar)}
+<div>
+<strong>${esc(p.author)}</strong>
+<span class="muted">${esc(p.handle)}</span>
+<div class="muted">${esc(p.world)} · ${new Date(p.time).toLocaleString()}</div>
+</div>
+</div>
+<div class="postbody">${esc(p.text)}</div>
+<div class="actions">
+<button onclick="likePost(${p.id})">${p.liked?'♥':'♡'} ${p.likes}</button>
+<button onclick="commentPost(${p.id})">♧ ${p.comments.length} replies</button>
+<button onclick="followAuthor('${esc(p.handle)}')">＋ Follow</button>
+<button onclick="replyAsBot(${p.id})">✦ Character reply</button>
+</div>
+${p.comments.map(c=>`
+<div class="comment">
+<strong>${esc(c.by)}</strong>
+<div>${esc(c.text)}</div>
+</div>
+`).join('')}
+</article>`;
+}
+
+function renderFeed(){
+let list=state.posts.filter(p=>p.world===state.world);
+
+document.getElementById('feed').innerHTML=
+list.length?list.map(postCard).join():
+'<div class="empty">No posts in this universe yet. Start the story ✦</div>';
+}
+
+function likePost(id){
+let p=state.posts.find(p=>p.id===id);
+if(!p)return;
+
+p.liked=!p.liked;
+p.likes+=p.liked?1:-1;
+save();
+render();
+}
+
+function commentPost(id){
+let p=state.posts.find(p=>p.id===id);
+
+openModal('Reply to '+p.author,`
+<textarea id="commentText" placeholder="Write a reply..."></textarea>
+<button onclick="sendComment(${id})">Reply</button>
+`);
+}
+
+function sendComment(id){
+let t=document.getElementById('commentText').value.trim();
+if(!t)return;
+
+let p=state.posts.find(p=>p.id===id);
+p.comments.push({by:state.profile.name,text:t});
+
+state.notifications.unshift({
+text:`You replied to ${p.author}'s post.`,
+time:Date.now()
+});
+
+closeModal();
+save();
+render();
+}
+
+function followAuthor(handle){
+if(!state.following.includes(handle)){
+state.following.push(handle);
+
+state.notifications.unshift({
+text:`You followed ${handle}.`,
+time:Date.now()
+});
+
+save();
+render();
+}else{
+alert('You already follow '+handle);
+}
+}
+
+function replyAsBot(id){
+let p=state.posts.find(p=>p.id===id);
+
+let candidates=state.chars.filter(c=>
+c.world===p.world&&c.handle!==p.handle
+);
+
+if(!candidates.length){
+alert('Create a character in this universe first!');
+return;
+}
+
+let c=candidates[Math.floor(Math.random()*candidates.length)];
+
+let replies=[
+'That is actually interesting. Tell me more.',
+'I was just thinking about that!',
+'Wait, seriously? 👀',
+'I have a feeling this story is just getting started.',
+'Not sure what to think yet, but I am listening.'
+];
+
+p.comments.push({
+by:c.name,
+text:replies[Math.floor(Math.random()*replies.length)]
+});
+
+state.notifications.unshift({
+text:`${c.name} replied to ${p.author}'s post.`,
+time:Date.now()
+});
+
+save();
+render();
+}
+
+function createCharacter(){
+let n=document.getElementById('charName').value.trim();
+if(!n)return alert('Give your character a name first.');
+
+let c={
+id:state.nextId++,
+name:n,
+handle:document.getElementById('charHandle').value.trim()||'@'+n.toLowerCase().replace(/\s+/g,''),
+bio:document.getElementById('charBio').value.trim(),
+world:document.getElementById('charWorld').value,
+avatar:document.getElementById('charAvatar').value.trim(),
+bot:false
+};
+
+state.chars.push(c);
+
+state.notifications.unshift({
+text:`You created ${n}.`,
+time:Date.now()
+});
+
+['charName','charHandle','charBio','charAvatar']
+.forEach(id=>document.getElementById(id).value='');
+
+save();
+render();
+}
+
+function renderCharacters(){
+document.getElementById('characterList').innerHTML=
+state.chars.map(c=>`
+<div class="card">
+<div class="posthead">
+${avatar(c.name,c.avatar)}
+<div>
+<strong>${esc(c.name)}</strong>
+<span class="muted">${esc(c.handle)}</span>
+<div class="muted">${esc(c.world)}</div>
+</div>
+</div>
+<p>${esc(c.bio)}</p>
+<button class="secondary" onclick="viewCharacter(${c.id})">View character</button>
+${c.bot?'<span class="pill">Demo character</span>':'<span class="pill">Your character</span>'}
+</div>
+`).join('');
+}
+
+function viewCharacter(id){
+let c=state.chars.find(c=>c.id===id);
+
+openModal(c.name,`
+${avatar(c.name,c.avatar)}
+<p>${esc(c.handle)} · ${esc(c.world)}</p>
+<p>${esc(c.bio)}</p>
+<button onclick="followAuthor('${esc(c.handle)}');closeModal()">Follow</button>
+`);
+}
+
+function renderQuick(){
+document.getElementById('quickChars').innerHTML=
+currentChars().slice(0,4).map(c=>`
+<div class="row" style="margin-top:9px">
+${avatar(c.name,c.avatar)}
+<div>
+<strong>${esc(c.name)}</strong>
+<div class="muted">${esc(c.handle)}</div>
+</div>
+</div>
+`).join('')||'<p class="muted">No characters in this world yet.</p>';
+}
+
+function renderNotifications(){
+document.getElementById('notifications').innerHTML=
+state.notifications.map(n=>`
+<div class="notice">
+${esc(n.text)}
+<div class="muted">${new Date(n.time).toLocaleString()}</div>
+</div>
+`).join('')||'<div class="empty">No notifications yet.</div>';
+}
+
+function renderProfile(){
+let p=state.profile;
+
+document.getElementById('profileAvatar').innerHTML=
+p.avatar?`<img src="${esc(p.avatar)}">`:esc(p.name.slice(0,1).toUpperCase());
+
+document.getElementById('composeAvatar').textContent=
+p.name.slice(0,1).toUpperCase();
+
+document.getElementById('profileNameLabel').textContent=p.name;
+document.getElementById('profileHandleLabel').textContent=p.handle;
+document.getElementById('profileBioLabel').textContent=p.bio;
+
+document.getElementById('myPostCount').textContent=
+state.posts.filter(x=>x.handle===p.handle).length;
+
+document.getElementById('myFollowingCount').textContent=
+state.following.length;
+
+document.getElementById('myPosts').innerHTML=
+state.posts.filter(x=>x.handle===p.handle).map(postCard).join()||
+'<div class="empty">Your posts will appear here.</div>';
+}
+
+function editProfile(){
+document.querySelector('[data-view="settings"]').click();
+}
+
+function saveProfile(){
+state.profile.name=
+document.getElementById('settingName').value.trim()||'You';
+
+state.profile.handle=
+document.getElementById('settingHandle').value.trim()||'@you';
+
+if(!state.profile.handle.startsWith('@')){
+state.profile.handle='@'+state.profile.handle;
+}
+
+state.profile.bio=
+document.getElementById('settingBio').value.trim();
+
+state.profile.avatar=
+document.getElementById('settingAvatar').value.trim();
+
+save();
+render();
+alert('Profile saved!');
+}
+
+function renderExplore(){
+let q=(document.getElementById('searchBox')?.value||'').toLowerCase();
+
+let posts=state.posts.filter(p=>
+(p.text+' '+p.author+' '+p.world).toLowerCase().includes(q)
+);
+
+let chars=state.chars.filter(c=>
+(c.name+' '+c.bio+' '+c.world).toLowerCase().includes(q)
+);
+
+document.getElementById('exploreResults').innerHTML=
+chars.map(c=>`
+<div class="card">
+<strong>${esc(c.name)}</strong>
+<span class="muted">${esc(c.world)}</span>
+<p>${esc(c.bio)}</p>
+</div>
+`).join('')+posts.map(postCard).join();
+
+let counts={};
+
+state.posts.forEach(p=>
+counts[p.world]=(counts[p.world]||0)+1
+);
+
+document.getElementById('trending').innerHTML=
+Object.entries(counts)
+.sort((a,b)=>b[1]-a[1])
+.map(([w,n])=>`
+<div class="card">
+<strong>${esc(w)}</strong>
+<span class="muted"> · ${n} posts</span>
+</div>
+`).join()||'<p class="muted">Post something to start a trend.</p>';
+}
+
+function openModal(title,content){
+document.getElementById('modalTitle').textContent=title;
+document.getElementById('modalContent').innerHTML=content;
+document.getElementById('modal').classList.remove('hidden');
+document.getElementById('modal').style.display='grid';
+}
+
+function closeModal(){
+document.getElementById('modal').classList.add('hidden');
+document.getElementById('modal').style.display='none';
+}
+
+function exportData(){
+let blob=new Blob([JSON.stringify(state,null,2)],{
+type:'application/json'
+});
+
+let a=document.createElement('a');
+a.href=URL.createObjectURL(blob);
+a.download='status-backup.json';
+a.click();
+URL.revokeObjectURL(a.href);
+}
+
+function resetData(){
+if(confirm('Reset all local Status data and restore the starter demo?')){
+localStorage.removeItem('statusWorldData');
+location.reload();
+}
+}
+
+document.querySelectorAll('.navbtn').forEach(b=>
+b.addEventListener('click',()=>{
+document.querySelectorAll('.navbtn')
+.forEach(x=>x.classList.remove('active'));
+
+b.classList.add('active');
+
+document.querySelectorAll('main section')
+.forEach(s=>s.classList.add('hidden'));
+
+document.getElementById(b.dataset.view+'View')
+.classList.remove('hidden');
+
+if(b.dataset.view==='explore')renderExplore();
+
+if(b.dataset.view==='settings'){
+document.getElementById('settingName').value=state.profile.name;
+document.getElementById('settingHandle').value=state.profile.handle;
+document.getElementById('settingBio').value=state.profile.bio;
+document.getElementById('settingAvatar').value=state.profile.avatar;
+}
+})
+);
+
 render();
 </script>
 </body>
