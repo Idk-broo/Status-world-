@@ -393,29 +393,7 @@ document.getElementById('noticeCount').textContent=
 state.notifications.length?`(${state.notifications.length})`:'';
 }
 
-function createPost(){
-let text=document.getElementById('postText').value.trim();
-if(!text)return;
-
-let who=authorInfo(document.getElementById('postAs').value);
-
-state.posts.unshift({
-id:state.nextId++,
-author:who.name,
-handle:who.handle,
-avatar:who.avatar||'',
-world:state.world,
-text,
-likes:0,
-liked:false,
-comments:[],
-time:Date.now()
-});
-
-document.getElementById('postText').value='';
-save();
-render();
-}
+function createPost(){}
 
 function postCard(p){
 return `
@@ -505,76 +483,215 @@ alert('You already follow '+handle);
 }
 
 function replyAsBot(id) {
-  let p = state.posts.find(p => p.id === id);
-  if (!p) return;
+  const post = state.posts.find(p => p.id === id);
+  if (!post) return;
 
-  let candidates = state.chars.filter(c =>
-    c.world === p.world && c.handle !== p.by
+  const characters = state.chars.filter(c =>
+    c.world === post.world && c.handle !== post.by
   );
 
-  if (!candidates.length) {
+  if (!characters.length) {
     alert("Create a character in this world first!");
     return;
   }
 
-  let c = candidates[Math.floor(Math.random() * candidates.length)];
+  const character = characters[
+    Math.floor(Math.random() * characters.length)
+  ];
 
-  // Load this character's saved memories
-  let memoryKey = "status_memory_" + c.handle;
-  let memories = JSON.parse(
+  const memoryKey = "status_memory_" + character.handle;
+
+  let memory = JSON.parse(
     localStorage.getItem(memoryKey) || "[]"
   );
 
-  let previous = memories.length
-    ? memories[memories.length - 1].text
-    : "";
+  const historyKey = "status_history_" + character.handle;
 
-  let replies = [
-    `Wait, ${p.text}?? I wasn't expecting that.`,
-    `Okay, I actually have thoughts about this.`,
-    `You're seriously bringing this up now?`,
-    `Interesting... tell me more.`,
-    `I was just thinking about something similar.`,
-    `Not gonna lie, I remember you mentioning this before.`,
-    `You always have something interesting to say.`,
-    `Hold on, I need to think about that.`
+  let history = JSON.parse(
+    localStorage.getItem(historyKey) || "[]"
+  );
+
+  const text = post.text.toLowerCase();
+
+  const personality = [
+    "Wait WHAT 😭",
+    "Okay hold on.",
+    "HELP XDDD",
+    "Not gonna lie...",
+    "I actually have thoughts about this.",
+    "Bro you're joking 💀",
+    "Okay that's interesting.",
+    "I was NOT expecting that.",
+    "PLEASE 😭",
+    "You cannot be serious."
   ];
 
-  let response = replies[
-    Math.floor(Math.random() * replies.length)
-  ];
+  const reactions = {
+    happy: [
+      "THAT'S ACTUALLY SO COOL!!",
+      "Okay this made my day.",
+      "WE LOVE TO SEE IT."
+    ],
+    sad: [
+      "Hey, are you okay?",
+      "I'm here to listen.",
+      "That sounds really difficult."
+    ],
+    question: [
+      "Honestly, that's a good question.",
+      "Hmm. Let me think about that.",
+      "I have a theory about this."
+    ],
+    normal: [
+      "Tell me more.",
+      "I need the full story.",
+      "Wait, what happened next?",
+      "That's actually pretty interesting."
+    ]
+  };
 
-  if (previous) {
-    response = `I remember our last conversation about "${previous.slice(0, 50)}". Anyway... ${response}`;
+  let category = "normal";
+
+  if (/happy|love|awesome|great|excited|yay|good/.test(text)) {
+    category = "happy";
+  } else if (/sad|upset|bad|cry|lonely|miss|tired/.test(text)) {
+    category = "sad";
+  } else if (text.includes("?")) {
+    category = "question";
   }
 
-  // Save the conversation to character memory
-  memories.push({
-    text: p.text,
-    reply: response,
+  const choose = array =>
+    array[Math.floor(Math.random() * array.length)];
+
+  const recent = history.slice(-5);
+  const previous = memory.slice(-10);
+
+  let response = choose(personality) + " " +
+    choose(reactions[category]);
+
+  if (recent.length > 0 && Math.random() > 0.5) {
+    response += " Anyway, I remember we were talking earlier.";
+  }
+
+  if (previous.length > 0 && Math.random() > 0.6) {
+    const old = previous[previous.length - 1];
+    response += " I still remember when you mentioned " +
+      '"' + old.text.slice(0, 45) + '".';
+  }
+
+  memory.push({
+    text: post.text,
+    world: post.world,
     time: Date.now()
   });
 
-  // Keep the most recent 30 memories
-  memories = memories.slice(-30);
+  history.push({
+    incoming: post.text,
+    response: response,
+    time: Date.now()
+  });
 
-  localStorage.setItem(
-    memoryKey,
-    JSON.stringify(memories)
-  );
+  memory = memory.slice(-50);
+  history = history.slice(-30);
 
-  p.comments.push({
-    by: c.name,
+  localStorage.setItem(memoryKey, JSON.stringify(memory));
+  localStorage.setItem(historyKey, JSON.stringify(history));
+
+  post.comments.push({
+    by: character.name,
     text: response
   });
 
   state.notifications.unshift({
-    text: `${c.name} replied to your post.`,
+    text: `${character.name} replied to your post.`,
     time: Date.now()
   });
 
   save();
   render();
+}
+
+function autoReplyToPost(postId) {
+  const post = state.posts.find(p => p.id === postId);
+  if (!post || post.autoReplied) return;
+
+  const characters = state.chars.filter(c =>
+    c.world === post.world && c.handle !== post.by
+  );
+
+  if (!characters.length) return;
+
+  post.autoReplied = true;
+
+  const count = Math.min(
+    characters.length,
+    Math.random() < 0.5 ? 1 : 2
+  );
+
+  const shuffled = [...characters].sort(
+    () => Math.random() - 0.5
+  );
+
+  shuffled.slice(0, count).forEach((character, index) => {
+    setTimeout(() => {
+      const currentPost = state.posts.find(
+        p => p.id === postId
+      );
+
+      if (!currentPost) return;
+
+      const memoryKey = "status_memory_" + character.handle;
+      let memory = JSON.parse(
+        localStorage.getItem(memoryKey) || "[]"
+      );
+
+      const responses = [
+        "WAIT WHAT 😭",
+        "Okay I need the full story.",
+        "HELP XDDD",
+        "That's actually interesting.",
+        "Bro I wasn't expecting that.",
+        "Honestly, I agree.",
+        "You cannot just post that and leave.",
+        "Okay, tell me more.",
+        "I'm invested now.",
+        "LMAOOO 😭"
+      ];
+
+      const response = responses[
+        Math.floor(Math.random() * responses.length)
+      ];
+
+      memory.push({
+        text: currentPost.text,
+        reply: response,
+        world: currentPost.world,
+        time: Date.now()
+      });
+
+      memory = memory.slice(-50);
+
+      localStorage.setItem(
+        memoryKey,
+        JSON.stringify(memory)
+      );
+
+      currentPost.comments.push({
+        by: character.name,
+        text: response
+      });
+
+      state.notifications.unshift({
+        text: `${character.name} replied to your post.`,
+        time: Date.now()
+      });
+
+      save();
+      render();
+    }, 1500 + index * 2500);
+  });
+
+  save();
 }
 
 
